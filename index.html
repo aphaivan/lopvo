@@ -824,7 +824,7 @@
                   <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'P' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50'}" data-set-att="${esc(s.id)}" data-att-val="P">Có mặt</button>
                   <button type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'L' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-300 hover:bg-amber-50'}" data-set-att="${esc(s.id)}" data-att-val="L">Phép</button>
                   <button type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'A' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50'}" data-set-att="${esc(s.id)}" data-att-val="A">Vắng</button>
-                  <button type="button" class="px-2 py-1.5 rounded-lg text-xs font-bold border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition" data-att-remove="${esc(s.id)}" title="Xóa khỏi điểm danh & chuyển sang Bảo lưu">Xóa</button>
+                  <button type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 transition" data-att-remove="${esc(s.id)}" title="Chuyển sang danh sách Bảo lưu">→ Bảo lưu</button>
                 </div>
               </div>
             `;
@@ -846,7 +846,7 @@
                 <th class="bg-emerald-50 text-emerald-800 px-2">✓</th>
                 <th class="bg-amber-50 text-amber-800 px-2">P</th>
                 <th class="bg-rose-50 text-rose-800 px-2">K</th>
-                <th class="px-2 text-slate-500">Xóa</th>
+                <th class="px-2 text-amber-700">Bảo lưu</th>
               </tr>
             </thead>
             <tbody>
@@ -865,7 +865,7 @@
                     <td class="font-bold text-emerald-700 bg-emerald-50/40">${sum.P}</td>
                     <td class="font-bold text-amber-700 bg-amber-50/40">${sum.L}</td>
                     <td class="font-bold text-rose-700 bg-rose-50/40">${sum.A}</td>
-                    <td class="px-1"><button type="button" class="px-1.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold" data-att-remove="${esc(s.id)}" title="Xóa & chuyển sang Bảo lưu">✕</button></td>
+                    <td class="px-1"><button type="button" class="px-1.5 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold whitespace-nowrap" data-att-remove="${esc(s.id)}" title="Chuyển sang Bảo lưu">→ BL</button></td>
                   </tr>
                 `;
               }).join("")}
@@ -1083,8 +1083,7 @@
                 </div>
                 <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
                   <button type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-edit-student="${esc(s.id)}">Sửa</button>
-                  <button type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold" data-stop-student="${esc(s.id)}">Bảo lưu</button>
-                  <button type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold" data-delete-student="${esc(s.id)}">Xóa</button>
+                  <button type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold" data-stop-student="${esc(s.id)}">→ Bảo lưu</button>
                 </div>
               </div>
             `;
@@ -1292,8 +1291,7 @@
                     <td class="px-3 py-2 text-xs text-slate-600">${esc(x.note || "—")}</td>
                     <td class="px-3 py-2 text-right whitespace-nowrap">
                       <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-edit-stop="${x._idx}">Sửa</button>
-                      <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold ml-1" data-restore-stop="${x._idx}">Học lại</button>
-                      <button type="button" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold ml-1" data-delete-stop="${x._idx}">Xóa</button>
+                      <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold ml-1" data-restore-stop="${x._idx}">← Học lại</button>
                     </td>
                   </tr>
                 `).join("")}
@@ -2055,8 +2053,8 @@
         if (idx >= 0) {
           const stName = state.data.students[idx].name;
           openConfirmModal(
-            "Xóa & chuyển sang Bảo lưu",
-            `Xóa "${stName}" khỏi danh sách điểm danh? Học viên sẽ tự động được chuyển qua tab Bảo lưu để có thể bấm "Học lại" sau này.`,
+            "Chuyển sang Bảo lưu",
+            `Chuyển "${stName}" từ danh sách lớp sang tab Bảo lưu? Bạn có thể bấm "← Học lại" bất cứ lúc nào để đưa về lại lớp.`,
             () => {
               const st = state.data.students.splice(idx, 1)[0];
               state.data.stopList.unshift({
@@ -2189,7 +2187,8 @@
           state.data.stopList.unshift({
             group: "Bảo lưu / Theo dõi Q4",
             name: s.name, gender: s.gender, dob: s.dob, mhv: s.mhv, belt: s.belt,
-            parent: s.parent, phone: s.phone, unit: s.unit, timeNote: `Tháng ${state.attMonth}/${state.attYear}`,
+            parent: s.parent, phone: s.phone, unit: s.unit, fee: s.fee,
+            timeNote: `Tháng ${state.attMonth}/${state.attYear}`,
             statusType: "Bảo lưu", note: `T10:${s.t10||'-'} T11:${s.t11||'-'} T12:${s.t12||'-'}`
           });
           saveState();
