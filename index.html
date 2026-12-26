@@ -2,7 +2,10 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Quản Lý Lớp Võ — CLB_01656 Long Hải</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -150,6 +153,34 @@
       font-weight: 700;
       white-space: nowrap;
     }
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid #e2e8f0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .mob-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      transition: color 0.12s ease;
+    }
+    .mob-nav-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .modal-backdrop {
@@ -195,9 +226,9 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="btnTogglePhone" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition" title="Ẩn/hiện số điện thoại khi trình chiếu">
-          <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-          <span id="lblTogglePhone">Hiện SĐT</span>
+        <button id="btnTogglePhone" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition" title="Ẩn/hiện MĐD/CCCD, SĐT, email và địa chỉ">
+          <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+          <span id="lblTogglePhone">Ẩn nhạy cảm</span>
         </button>
         <button id="btnOpenBackup" type="button" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-xs font-semibold flex items-center gap-1.5 transition">
           <i data-lucide="database" class="w-3.5 h-3.5"></i>
@@ -207,8 +238,8 @@
       </div>
     </div>
 
-    <!-- NAV TABS -->
-    <div class="bg-white border-b border-slate-200">
+    <!-- NAV TABS (Desktop/Tablet) -->
+    <div class="hidden md:block bg-white border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist">
         <button type="button" class="tab-btn active" data-tab="overview">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Tổng quan
@@ -236,7 +267,7 @@
   </header>
 
   <!-- MAIN CONTENT -->
-  <main class="max-w-7xl mx-auto w-full px-3 sm:px-4 py-5 flex-1">
+  <main class="max-w-7xl mx-auto w-full px-3 sm:px-4 py-4 sm:py-5 flex-1 pb-24 md:pb-6">
     <div id="view-overview" class="tab-view space-y-5"></div>
     <div id="view-attendance" class="tab-view hidden space-y-4"></div>
     <div id="view-tuition" class="tab-view hidden space-y-4"></div>
@@ -246,12 +277,38 @@
     <div id="view-stop" class="tab-view hidden space-y-4"></div>
   </main>
 
-  <footer class="bg-white border-t border-slate-200 mt-8">
+  <footer class="hidden md:block bg-white border-t border-slate-200 mt-8">
     <div class="max-w-7xl mx-auto px-4 py-3 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
       <span>Hệ thống quản lý lớp võ (Chạy trực tiếp trên trình duyệt / GitHub Pages • Lưu cục bộ LocalStorage)</span>
-      <span class="text-slate-400">Đã ẩn MĐD/CCCD và thông tin nhạy cảm để bảo mật</span>
+      <span class="text-slate-400">MĐD/CCCD &amp; mật khẩu không nhúng sẵn • Lưu cục bộ khi bạn nhập thêm</span>
     </div>
   </footer>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="mobile-bottom-nav md:hidden" aria-label="Điều hướng điện thoại">
+    <div class="grid grid-cols-5">
+      <button type="button" class="mob-nav-btn active" data-tab="overview">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span>Tổng quan</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="attendance">
+        <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+        <span>Điểm danh</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="tuition">
+        <i data-lucide="wallet" class="w-5 h-5"></i>
+        <span>Học phí</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="students">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span>DS Lớp</span>
+      </button>
+      <button type="button" class="mob-nav-btn" id="btnMobileMore">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+        <span>Thêm</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- MODAL CONTAINER -->
   <div id="modalRoot" class="hidden"></div>
@@ -265,7 +322,7 @@
 
     let state = {
       activeTab: "overview",
-      hidePhone: false,
+      hidePhone: true,
       attMonth: 12,
       attYear: 2026,
       attDay: 14,
@@ -366,6 +423,28 @@
       const digits = p.replace(/\s+/g, "");
       if (digits.length < 6) return "••••";
       return digits.slice(0, 3) + "••••" + digits.slice(-3);
+    }
+
+    function maskMdd(m) {
+      if (!m) return "Chưa nhập";
+      if (!state.hidePhone) return m;
+      const v = String(m).replace(/\s+/g, "");
+      if (v.length <= 6) return "••••••";
+      return v.slice(0, 3) + "••••••" + v.slice(-3);
+    }
+
+    function maskEmail(em) {
+      if (!em) return "—";
+      if (!state.hidePhone) return em;
+      const parts = String(em).split("@");
+      if (parts.length !== 2) return "••••••";
+      return parts[0].slice(0, 2) + "•••@" + parts[1];
+    }
+
+    function maskAddr(ad) {
+      if (!ad) return "—";
+      if (!state.hidePhone) return ad;
+      return "Đã ẩn địa chỉ (bấm Hiện để xem)";
     }
 
     function showToast(msg, icon = "check-circle") {
@@ -493,9 +572,11 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(btn => {
+      document.querySelectorAll(".tab-btn, .mob-nav-btn[data-tab]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tab);
       });
+      const moreBtn = document.getElementById("btnMobileMore");
+      if (moreBtn) moreBtn.classList.toggle("active", ["exams", "mhv", "stop"].includes(tab));
       document.querySelectorAll(".tab-view").forEach(v => {
         v.classList.toggle("hidden", v.id !== "view-" + tab);
       });
@@ -521,7 +602,7 @@
       document.getElementById("navCountActive").textContent = state.data.students.length;
       const navStopEl = document.getElementById("navCountStop");
       if (navStopEl) navStopEl.textContent = state.data.stopList.length;
-      document.getElementById("lblTogglePhone").textContent = state.hidePhone ? "Đang ẩn SĐT" : "Hiện SĐT";
+      document.getElementById("lblTogglePhone").textContent = state.hidePhone ? "Hiện nhạy cảm" : "Ẩn nhạy cảm";
       const iconPhone = document.querySelector("#btnTogglePhone i");
       if (iconPhone) iconPhone.setAttribute("data-lucide", state.hidePhone ? "eye-off" : "eye");
 
@@ -827,11 +908,11 @@
                     </div>
                   </div>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'P' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50'}" data-set-att="${esc(s.id)}" data-att-val="P">Có mặt</button>
-                  <button type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'L' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-300 hover:bg-amber-50'}" data-set-att="${esc(s.id)}" data-att-val="L">Phép</button>
-                  <button type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'A' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50'}" data-set-att="${esc(s.id)}" data-att-val="A">Vắng</button>
-                  <button type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 transition" data-att-remove="${esc(s.id)}" title="Chuyển sang danh sách Bảo lưu">→ Bảo lưu</button>
+                <div class="w-full sm:w-auto grid grid-cols-4 sm:flex items-center gap-1.5 shrink-0">
+                  <button type="button" class="min-h-[38px] sm:min-h-0 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'P' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50'}" data-set-att="${esc(s.id)}" data-att-val="P">Có mặt</button>
+                  <button type="button" class="min-h-[38px] sm:min-h-0 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'L' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-300 hover:bg-amber-50'}" data-set-att="${esc(s.id)}" data-att-val="L">Phép</button>
+                  <button type="button" class="min-h-[38px] sm:min-h-0 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'A' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50'}" data-set-att="${esc(s.id)}" data-att-val="A">Vắng</button>
+                  <button type="button" class="min-h-[38px] sm:min-h-0 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 transition truncate" data-att-remove="${esc(s.id)}" title="Chuyển sang danh sách Bảo lưu">→ BL</button>
                 </div>
               </div>
             `;
@@ -957,8 +1038,52 @@
           <p class="text-xs text-slate-500">Chạm vào ô <strong>T10 / T11 / T12</strong> để đổi trạng thái: Chưa đóng → Đã đóng → Miễn/Nghỉ → Bảo lưu. Chạm vào số tiền để sửa mức học phí.</p>
         </div>
 
-        <!-- Table -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <!-- Mobile Card View -->
+        <div class="md:hidden space-y-2.5">
+          ${list.map((s, idx) => {
+            const sum = getStudentMonthAttSummary(s.id);
+            const sessFee = sum.P * state.sessionRate;
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-sm font-extrabold text-slate-900 truncate">${idx + 1}. ${esc(s.name)}</div>
+                    <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                      ${beltBadge(s.belt)}
+                      <span>PH: ${esc(s.parent || "—")} • ${esc(maskPhone(s.phone))}</span>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    ${state.feeCalcMode === 'session'
+                      ? `<div class="text-sm font-extrabold text-slate-900">${fmtVND(sessFee)}</div><div class="text-[10px] text-slate-500">${sum.P} buổi</div>`
+                      : `<button type="button" class="text-sm font-extrabold text-red-700 underline decoration-dotted" data-edit-fee="${esc(s.id)}">${fmtVND(s.fee)}</button>`
+                    }
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="space-y-1">
+                    <div class="text-[10px] font-bold text-slate-400">THÁNG 10</div>
+                    <div class="flex justify-center">${payChipHtml(s.id, "t10", s.t10)}</div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="text-[10px] font-bold text-slate-400">THÁNG 11</div>
+                    <div class="flex justify-center">${payChipHtml(s.id, "t11", s.t11)}</div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="text-[10px] font-bold text-slate-400">THÁNG 12</div>
+                    <div class="flex justify-center">${payChipHtml(s.id, "t12", s.t12)}</div>
+                  </div>
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-end">
+                  <button type="button" class="w-full py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold" data-copy-remind="${esc(s.id)}" data-remind-month="12">Chép tin nhắn Nhắc Zalo</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <!-- Table (Tablet/Desktop) -->
+        <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[680px]">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
@@ -1034,7 +1159,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-extrabold text-slate-900">Danh sách lớp (${list.length}/${state.data.students.length} võ sinh)</h2>
-              <p class="text-xs text-slate-500">Đã tách chuẩn Nam/Nữ, Ngày sinh và Mã HV từ sheet DS lớp. Đã loại bỏ số MĐD/CCCD.</p>
+              <p class="text-xs text-slate-500">MĐD/CCCD, SĐT, email &amp; địa chỉ được ẩn mặc định — bấm <strong>Hiện nhạy cảm</strong> ở góc trên để xem.</p>
             </div>
             <button type="button" id="btnAddStudent" class="px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1.5">
               <i data-lucide="user-plus" class="w-4 h-4"></i> Thêm võ sinh
@@ -1086,6 +1211,11 @@
                     ${s.height ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${s.height}cm${s.weight ? ` / ${s.weight}kg` : ""}${bmiText ? ` (${bmiText})` : ""}</span>` : ""}
                   </div>
                   <div class="mt-2 text-xs text-slate-600">PH: <strong>${esc(s.parent || "—")}</strong> • ${esc(maskPhone(s.phone))}</div>
+                  <div class="mt-1 text-[11px] text-slate-500 flex flex-wrap gap-x-2 gap-y-0.5">
+                    <span>MĐD/CCCD: <strong class="font-mono text-slate-700">${esc(maskMdd(s.mdd))}</strong></span>
+                    ${s.email ? `<span>Email: ${esc(maskEmail(s.email))}</span>` : ""}
+                  </div>
+                  ${s.address ? `<div class="mt-0.5 text-[11px] text-slate-500 truncate" title="${state.hidePhone ? 'Đang ẩn' : esc(s.address)}">ĐC: ${esc(maskAddr(s.address))}</div>` : ""}
                   ${s.note ? `<div class="mt-1 text-xs text-slate-500 italic">Ghi chú: ${esc(s.note)}</div>` : ""}
                 </div>
                 <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
@@ -1360,7 +1490,7 @@
     function openStudentModal(studentId = null) {
       const s = studentId ? state.data.students.find(x => x.id === studentId) : {
         id: "", name: "", gender: "Nam", dob: "", mhv: "CHƯA ĐK", belt: "10", fee: 350,
-        parent: "", phone: "", unit: "QSLH", height: "", weight: "", note: "", t10: "-", t11: "-", t12: ""
+        parent: "", phone: "", unit: "QSLH", mdd: "", email: "", address: "", height: "", weight: "", note: "", t10: "-", t11: "-", t12: ""
       };
       openModal(`
         <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -1416,6 +1546,18 @@
               <label class="block text-xs font-bold text-slate-600 mb-1">Cân nặng (kg)</label>
               <input id="fWeight" type="number" step="0.1" value="${s.weight ?? ""}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
             </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">MĐD / CCCD (chỉ lưu máy này)</label>
+              <input id="fMdd" type="${state.hidePhone ? 'password' : 'text'}" value="${esc(s.mdd || "")}" placeholder="12 chữ số" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Email phụ huynh</label>
+              <input id="fEmail" value="${esc(s.email || "")}" placeholder="email@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Địa chỉ liên hệ</label>
+              <input id="fAddress" value="${esc(s.address || "")}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú</label>
               <input id="fNote" value="${esc(s.note)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
@@ -1449,6 +1591,39 @@
             </label>
             <button type="button" id="btnResetOriginal" class="w-full py-2 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-2">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Khôi phục dữ liệu gốc (14/12/2026)
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openMobileMoreModal() {
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">Danh mục khác</h3>
+            <button type="button" data-close-modal class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" class="w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-between text-sm font-bold text-slate-900" data-mob-go="exams">
+              <span class="flex items-center gap-2.5"><i data-lucide="award" class="w-4 h-4 text-red-700"></i> Thi thăng cấp</span>
+              <span class="text-xs text-slate-500">${state.data.exams2026.length + state.data.exams2025.length}</span>
+            </button>
+            <button type="button" class="w-full px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-between text-sm font-bold text-slate-900" data-mob-go="mhv">
+              <span class="flex items-center gap-2.5"><i data-lucide="badge-check" class="w-4 h-4 text-blue-700"></i> Đăng ký MHV</span>
+              <span class="text-xs text-slate-500">${state.data.mhvReg.length}</span>
+            </button>
+            <button type="button" class="w-full px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-between text-sm font-bold text-amber-900" data-mob-go="stop">
+              <span class="flex items-center gap-2.5"><i data-lucide="pause-circle" class="w-4 h-4 text-amber-700"></i> Bảo lưu / Tạm nghỉ</span>
+              <span class="text-xs font-extrabold text-amber-800">${state.data.stopList.length}</span>
+            </button>
+          </div>
+          <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+            <button type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5" data-mob-action="club">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Sửa tên CLB
+            </button>
+            <button type="button" class="px-3 py-2.5 rounded-xl bg-red-700 text-white text-xs font-bold flex items-center justify-center gap-1.5" data-mob-action="backup">
+              <i data-lucide="database" class="w-3.5 h-3.5"></i> Sao lưu JSON
             </button>
           </div>
         </div>
@@ -1776,6 +1951,18 @@
         __pendingConfirmAction = null;
         closeModal();
         if (typeof fn === "function") fn();
+        return;
+      }
+
+      // Mobile More Drawer
+      if (t.closest("#btnMobileMore")) { openMobileMoreModal(); return; }
+      const mobGo = t.closest("[data-mob-go]");
+      if (mobGo) { closeModal(); switchTab(mobGo.dataset.mobGo); return; }
+      const mobAct = t.closest("[data-mob-action]");
+      if (mobAct) {
+        closeModal();
+        if (mobAct.dataset.mobAction === "club") openClubModal();
+        else if (mobAct.dataset.mobAction === "backup") openBackupModal();
         return;
       }
 
@@ -2176,6 +2363,9 @@
           unit: document.getElementById("fUnit").value.trim(),
           parent: document.getElementById("fParent").value.trim(),
           phone: document.getElementById("fPhone").value.trim(),
+          mdd: document.getElementById("fMdd").value.trim(),
+          email: document.getElementById("fEmail").value.trim(),
+          address: document.getElementById("fAddress").value.trim(),
           height: document.getElementById("fHeight").value ? Number(document.getElementById("fHeight").value) : null,
           weight: document.getElementById("fWeight").value ? Number(document.getElementById("fWeight").value) : null,
           note: document.getElementById("fNote").value.trim()
