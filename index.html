@@ -220,7 +220,7 @@
           <p class="text-xs text-slate-300 flex items-center gap-2">
             <span id="headerClubCode">CLB_01656</span>
             <span>•</span>
-            <span id="metaUpdated">Cập nhật: 14/12/2026</span>
+            <span id="metaUpdated">Cập nhật: Hôm nay</span>
           </p>
         </div>
       </div>
@@ -372,6 +372,9 @@
             if (state.data.meta && (state.data.meta.clubName === "Lớp Võ TTVH HTCĐ Thị Trấn Long Hải" || state.data.meta.clubName === "Lớp Võ TTVH HTCĐ Long Hải")) {
               state.data.meta.clubName = "CLB TAEKWONDO BIỂN XANH - TAEKWONDO PNL + QSLH";
             }
+            if (state.data.meta && state.data.meta.updated === "14/12/2026") {
+              state.data.meta.updated = getTodayStr();
+            }
             // Backfill MĐD/CCCD from INITIAL_DATA if missing in saved localStorage
             const initMap = {};
             INITIAL_DATA.coaches.forEach(x => { if (x.mdd) initMap[vnNorm(x.name)] = x.mdd; });
@@ -385,10 +388,26 @@
         }
       } catch (e) { /* ignore */ }
       state.data = deepClone(INITIAL_DATA);
+      if (state.data.meta) state.data.meta.updated = getTodayStr();
       state.attendanceLog = {};
     }
 
-    function saveState() {
+    function getTodayStr() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
+    }
+
+    function saveState(touchTimestamp = true) {
+      if (touchTimestamp && state.data && state.data.meta) {
+        state.data.meta.updated = getTodayStr();
+        const hUpd = document.getElementById("metaUpdated");
+        if (hUpd) hUpd.textContent = `Cập nhật: ${state.data.meta.updated}`;
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           data: state.data,
@@ -1608,7 +1627,7 @@
               <input id="inputImportJson" type="file" accept=".json" class="hidden" />
             </label>
             <button type="button" id="btnResetOriginal" class="w-full py-2 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-2">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Khôi phục dữ liệu gốc (14/12/2026)
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Khôi phục dữ liệu gốc
             </button>
           </div>
         </div>
@@ -2208,7 +2227,7 @@
       // Toggle phone
       if (t.closest("#btnTogglePhone")) {
         state.hidePhone = !state.hidePhone;
-        saveState();
+        saveState(false);
         renderCurrentTab();
         return;
       }
@@ -2226,7 +2245,7 @@
         saveState();
         closeModal();
         renderCurrentTab();
-        showToast("Đã khôi phục dữ liệu gốc 14/12/2026!");
+        showToast("Đã khôi phục dữ liệu gốc!");
         return;
       }
 
