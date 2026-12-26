@@ -547,9 +547,14 @@
     }
 
     function payChipHtml(studentId, monthKey, val) {
-      const label = val === "X" ? "Đã đóng" : val === "-" ? "Miễn/Nghỉ" : val === "BL" ? "Bảo lưu" : "Chưa đóng";
-      const cls = val === "X" ? "pay-X" : val === "-" ? "pay-MINUS" : val === "BL" ? "pay-BL" : "pay-EMPTY";
-      return `<button type="button" class="pay-chip ${cls}" data-pay-toggle="${esc(studentId)}" data-pay-month="${monthKey}" title="Chạm để đổi trạng thái">${label}</button>`;
+      const cur = (val === "X" || val === "-" || val === "BL") ? val : "";
+      const cls = cur === "X" ? "pay-X" : cur === "-" ? "pay-MINUS" : cur === "BL" ? "pay-BL" : "pay-EMPTY";
+      return `<select class="pay-chip ${cls} focus:outline-none focus:ring-2 focus:ring-slate-400/40" data-pay-select="${esc(studentId)}" data-pay-month="${monthKey}" aria-label="Trạng thái học phí ${monthKey.toUpperCase()}">
+        <option value="" ${cur === "" ? "selected" : ""}>Chưa đóng</option>
+        <option value="X" ${cur === "X" ? "selected" : ""}>Đã đóng</option>
+        <option value="-" ${cur === "-" ? "selected" : ""}>Miễn/Nghỉ</option>
+        <option value="BL" ${cur === "BL" ? "selected" : ""}>Bảo lưu</option>
+      </select>`;
     }
 
     function calcFeeStats() {
@@ -1044,7 +1049,7 @@
               `).join("")}
             </div>
           </div>
-          <p class="text-xs text-slate-500">Chạm vào ô <strong>T10 / T11 / T12</strong> để đổi trạng thái: Chưa đóng → Đã đóng → Miễn/Nghỉ → Bảo lưu. Chạm vào số tiền để sửa mức học phí.</p>
+          <p class="text-xs text-slate-500">Chọn trực tiếp trạng thái ở ô lựa chọn <strong>T10 / T11 / T12</strong> (Chưa đóng, Đã đóng, Miễn/Nghỉ, Bảo lưu). Chạm vào số tiền để sửa mức học phí.</p>
         </div>
 
         <!-- Mobile Card View -->
@@ -2442,6 +2447,17 @@
     });
 
     document.addEventListener("change", (e) => {
+      if (e.target.dataset && e.target.dataset.paySelect) {
+        const s = state.data.students.find(x => x.id === e.target.dataset.paySelect);
+        const mk = e.target.dataset.payMonth;
+        if (s && ["t10", "t11", "t12"].includes(mk)) {
+          s[mk] = e.target.value;
+          saveState();
+          renderTuition();
+          lucide.createIcons();
+        }
+        return;
+      }
       const id = e.target.id;
       if (id === "attMonthSel") { state.attMonth = Number(e.target.value); renderAttendance(); lucide.createIcons(); }
       else if (id === "attYearSel") { state.attYear = Number(e.target.value); renderAttendance(); lucide.createIcons(); }
