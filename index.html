@@ -225,8 +225,11 @@
         <button type="button" class="tab-btn" data-tab="exams">
           <i data-lucide="award" class="w-4 h-4"></i> Thi thăng cấp
         </button>
-        <button type="button" class="tab-btn" data-tab="records">
-          <i data-lucide="folder-archive" class="w-4 h-4"></i> MHV & Bảo lưu
+        <button type="button" class="tab-btn" data-tab="mhv">
+          <i data-lucide="badge-check" class="w-4 h-4"></i> Đăng ký MHV
+        </button>
+        <button type="button" class="tab-btn" data-tab="stop">
+          <i data-lucide="pause-circle" class="w-4 h-4"></i> Bảo lưu (<span id="navCountStop">122</span>)
         </button>
       </div>
     </div>
@@ -239,7 +242,8 @@
     <div id="view-tuition" class="tab-view hidden space-y-4"></div>
     <div id="view-students" class="tab-view hidden space-y-4"></div>
     <div id="view-exams" class="tab-view hidden space-y-4"></div>
-    <div id="view-records" class="tab-view hidden space-y-4"></div>
+    <div id="view-mhv" class="tab-view hidden space-y-4"></div>
+    <div id="view-stop" class="tab-view hidden space-y-4"></div>
   </main>
 
   <footer class="bg-white border-t border-slate-200 mt-8">
@@ -515,6 +519,8 @@
     function renderCurrentTab() {
       syncClubHeader();
       document.getElementById("navCountActive").textContent = state.data.students.length;
+      const navStopEl = document.getElementById("navCountStop");
+      if (navStopEl) navStopEl.textContent = state.data.stopList.length;
       document.getElementById("lblTogglePhone").textContent = state.hidePhone ? "Đang ẩn SĐT" : "Hiện SĐT";
       const iconPhone = document.querySelector("#btnTogglePhone i");
       if (iconPhone) iconPhone.setAttribute("data-lucide", state.hidePhone ? "eye-off" : "eye");
@@ -524,7 +530,8 @@
       else if (state.activeTab === "tuition") renderTuition();
       else if (state.activeTab === "students") renderStudents();
       else if (state.activeTab === "exams") renderExams();
-      else if (state.activeTab === "records") renderRecords();
+      else if (state.activeTab === "mhv") renderMhv();
+      else if (state.activeTab === "stop") renderStop();
 
       lucide.createIcons({ attrs: { "stroke-width": 2 }, nameAttr: "data-lucide" });
     }
@@ -1179,36 +1186,30 @@
       `;
     }
 
-    /* ================= MHV & STOP ================= */
-    function renderRecords() {
-      const el = document.getElementById("view-records");
-      const header = `
-        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
-          <div class="inline-flex rounded-xl bg-slate-100 p-1">
-            <button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.recordSubTab === 'mhv' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}" data-rec-sub="mhv">Đăng ký Mã HV (${state.data.mhvReg.length})</button>
-            <button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.recordSubTab === 'stop' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}" data-rec-sub="stop">Bảo lưu / Stop (${state.data.stopList.length})</button>
+    /* ================= ĐĂNG KÝ MHV ================= */
+    function renderMhv() {
+      const el = document.getElementById("view-mhv");
+      const quarters = Array.from(new Set(state.data.mhvReg.map(m => m.quarter)));
+      const q = vnNorm(state.mhvSearch);
+      const list = state.data.mhvReg.map((m, idx) => ({ ...m, _idx: idx })).filter(m => {
+        if (state.mhvQuarter !== "ALL" && m.quarter !== state.mhvQuarter) return false;
+        if (state.mhvStatus === "DONE" && !m.status.toUpperCase().includes("ĐÃ ĐK") && !m.status.toUpperCase().startsWith("V")) return false;
+        if (state.mhvStatus === "WAIT" && !m.status.toUpperCase().includes("CHƯA")) return false;
+        if (q && !vnNorm(m.name).includes(q) && !vnNorm(m.status).includes(q)) return false;
+        return true;
+      });
+      el.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Đăng ký Mã Học Viên (${list.length}/${state.data.mhvReg.length})</h2>
+              <p class="text-xs text-slate-500">Theo dõi các đợt đăng ký và cấp mã HV (sheet DS Dk MHV).</p>
+            </div>
+            <button type="button" id="btnAddMhv" class="px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Thêm ĐK MHV
+            </button>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            ${state.recordSubTab === 'mhv'
-              ? `<button type="button" id="btnAddMhv" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm ĐK MHV</button>`
-              : `<button type="button" id="btnAddStop" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm Bảo lưu / Stop</button>`
-            }
-          </div>
-        </div>
-      `;
-
-      if (state.recordSubTab === "mhv") {
-        const quarters = Array.from(new Set(state.data.mhvReg.map(m => m.quarter)));
-        const q = vnNorm(state.mhvSearch);
-        const list = state.data.mhvReg.map((m, idx) => ({ ...m, _idx: idx })).filter(m => {
-          if (state.mhvQuarter !== "ALL" && m.quarter !== state.mhvQuarter) return false;
-          if (state.mhvStatus === "DONE" && !m.status.toUpperCase().includes("ĐÃ ĐK") && !m.status.toUpperCase().startsWith("V")) return false;
-          if (state.mhvStatus === "WAIT" && !m.status.toUpperCase().includes("CHƯA")) return false;
-          if (q && !vnNorm(m.name).includes(q) && !vnNorm(m.status).includes(q)) return false;
-          return true;
-        });
-        el.innerHTML = header + `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input id="mhvSearchInput" type="search" value="${esc(state.mhvSearch)}" placeholder="Tìm tên võ sinh..." class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <select id="mhvQuarterSel" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
               <option value="ALL">Tất cả các đợt</option>
@@ -1220,86 +1221,101 @@
               <option value="WAIT" ${state.mhvStatus === 'WAIT' ? 'selected' : ''}>Chưa ĐK</option>
             </select>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[600px]">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
-                  <th class="px-3 py-3">Đợt</th>
-                  <th class="px-3 py-3">Họ và tên</th>
-                  <th class="px-3 py-3">Giới tính / NS</th>
-                  <th class="px-3 py-3">Trạng thái / Mã HV</th>
-                  <th class="px-3 py-3">Đơn vị / Ghi chú</th>
-                  <th class="px-3 py-3 text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-sm">
-                ${list.map(m => {
-                  const isWait = m.status.toUpperCase().includes("CHƯA");
-                  return `
-                    <tr class="hover:bg-slate-50/70">
-                      <td class="px-3 py-2 text-xs font-semibold text-slate-500 whitespace-nowrap">${esc(m.quarter)}</td>
-                      <td class="px-3 py-2 font-bold text-slate-900">${esc(m.name)}</td>
-                      <td class="px-3 py-2 text-xs text-slate-600">${esc(m.gender || "—")} • ${esc(m.dob || "—")}</td>
-                      <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-md text-xs font-bold ${isWait ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${esc(m.status || "—")}</span></td>
-                      <td class="px-3 py-2 text-xs text-slate-600">${esc([m.unit, m.note].filter(Boolean).join(" • ") || "—")}</td>
-                      <td class="px-3 py-2 text-right whitespace-nowrap">
-                        <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-edit-mhv="${m._idx}">Sửa</button>
-                        <button type="button" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold ml-1" data-delete-mhv="${m._idx}">Xóa</button>
-                      </td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[600px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                <th class="px-3 py-3">Đợt</th>
+                <th class="px-3 py-3">Họ và tên</th>
+                <th class="px-3 py-3">Giới tính / NS</th>
+                <th class="px-3 py-3">Trạng thái / Mã HV</th>
+                <th class="px-3 py-3">Đơn vị / Ghi chú</th>
+                <th class="px-3 py-3 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+              ${list.map(m => {
+                const isWait = m.status.toUpperCase().includes("CHƯA");
+                return `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="px-3 py-2 text-xs font-semibold text-slate-500 whitespace-nowrap">${esc(m.quarter)}</td>
+                    <td class="px-3 py-2 font-bold text-slate-900">${esc(m.name)}</td>
+                    <td class="px-3 py-2 text-xs text-slate-600">${esc(m.gender || "—")} • ${esc(m.dob || "—")}</td>
+                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-md text-xs font-bold ${isWait ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${esc(m.status || "—")}</span></td>
+                    <td class="px-3 py-2 text-xs text-slate-600">${esc([m.unit, m.note].filter(Boolean).join(" • ") || "—")}</td>
+                    <td class="px-3 py-2 text-right whitespace-nowrap">
+                      <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-edit-mhv="${m._idx}">Sửa</button>
+                      <button type="button" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold ml-1" data-delete-mhv="${m._idx}">Xóa</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* ================= BẢO LƯU ================= */
+    function renderStop() {
+      const el = document.getElementById("view-stop");
+      const groups = Array.from(new Set(state.data.stopList.map(x => x.group)));
+      const q = vnNorm(state.stopSearch);
+      const list = state.data.stopList.map((x, idx) => ({ ...x, _idx: idx })).filter(x => {
+        if (state.stopGroup !== "ALL" && x.group !== state.stopGroup) return false;
+        if (q && !vnNorm(x.name).includes(q) && !vnNorm(x.parent).includes(q) && !vnNorm(x.note).includes(q)) return false;
+        return true;
+      });
+      el.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Học viên Bảo lưu / Tạm nghỉ (${list.length}/${state.data.stopList.length})</h2>
+              <p class="text-xs text-slate-500">Bấm <strong>← Học lại</strong> để chuyển học viên quay lại tab DS Lớp và Điểm danh.</p>
+            </div>
+            <button type="button" id="btnAddStop" class="px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Thêm Bảo lưu
+            </button>
           </div>
-        `;
-      } else {
-        const groups = Array.from(new Set(state.data.stopList.map(x => x.group)));
-        const q = vnNorm(state.stopSearch);
-        const list = state.data.stopList.map((x, idx) => ({ ...x, _idx: idx })).filter(x => {
-          if (state.stopGroup !== "ALL" && x.group !== state.stopGroup) return false;
-          if (q && !vnNorm(x.name).includes(q) && !vnNorm(x.parent).includes(q) && !vnNorm(x.note).includes(q)) return false;
-          return true;
-        });
-        el.innerHTML = header + `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="stopSearchInput" type="search" value="${esc(state.stopSearch)}" placeholder="Tìm tên, phụ huynh, ghi chú..." class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <select id="stopGroupSel" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
               <option value="ALL">Tất cả nhóm (${state.data.stopList.length})</option>
               ${groups.map(g => `<option value="${esc(g)}" ${g === state.stopGroup ? 'selected' : ''}>${esc(g)}</option>`).join("")}
             </select>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[680px]">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
-                  <th class="px-3 py-3">Nhóm</th>
-                  <th class="px-3 py-3">Họ và tên</th>
-                  <th class="px-3 py-3 text-center">Cấp đai</th>
-                  <th class="px-3 py-3">Phụ huynh / SĐT</th>
-                  <th class="px-3 py-3">Ghi chú</th>
-                  <th class="px-3 py-3 text-right">Thao tác</th>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                <th class="px-3 py-3">Nhóm</th>
+                <th class="px-3 py-3">Họ và tên</th>
+                <th class="px-3 py-3 text-center">Cấp đai</th>
+                <th class="px-3 py-3">Phụ huynh / SĐT</th>
+                <th class="px-3 py-3">Ghi chú</th>
+                <th class="px-3 py-3 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+              ${list.map(x => `
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-3 py-2 text-xs text-slate-500 whitespace-nowrap">${esc(x.group)}</td>
+                  <td class="px-3 py-2 font-bold text-slate-900">${esc(x.name)} <div class="text-[11px] font-normal text-slate-400">${esc(x.mhv || "")} ${x.timeNote ? "• " + esc(x.timeNote) : ""}</div></td>
+                  <td class="px-3 py-2 text-center">${beltBadge(x.belt)}</td>
+                  <td class="px-3 py-2 text-xs text-slate-600">${esc(x.parent || "—")} • ${esc(maskPhone(x.phone))}</td>
+                  <td class="px-3 py-2 text-xs text-slate-600">${esc(x.note || "—")}</td>
+                  <td class="px-3 py-2 text-right whitespace-nowrap">
+                    <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-edit-stop="${x._idx}">Sửa</button>
+                    <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold ml-1" data-restore-stop="${x._idx}">← Học lại</button>
+                  </td>
                 </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-sm">
-                ${list.map(x => `
-                  <tr class="hover:bg-slate-50/70">
-                    <td class="px-3 py-2 text-xs text-slate-500 whitespace-nowrap">${esc(x.group)}</td>
-                    <td class="px-3 py-2 font-bold text-slate-900">${esc(x.name)} <div class="text-[11px] font-normal text-slate-400">${esc(x.mhv || "")} ${x.timeNote ? "• " + esc(x.timeNote) : ""}</div></td>
-                    <td class="px-3 py-2 text-center">${beltBadge(x.belt)}</td>
-                    <td class="px-3 py-2 text-xs text-slate-600">${esc(x.parent || "—")} • ${esc(maskPhone(x.phone))}</td>
-                    <td class="px-3 py-2 text-xs text-slate-600">${esc(x.note || "—")}</td>
-                    <td class="px-3 py-2 text-right whitespace-nowrap">
-                      <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-edit-stop="${x._idx}">Sửa</button>
-                      <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold ml-1" data-restore-stop="${x._idx}">← Học lại</button>
-                    </td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
-      }
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
     }
 
     /* ================= MODALS ================= */
@@ -1902,7 +1918,7 @@
           openConfirmModal("Xóa đăng ký MHV", `Xóa "${m.name}" khỏi danh sách ĐK MHV?`, () => {
             state.data.mhvReg.splice(idx, 1);
             saveState();
-            renderRecords();
+            renderCurrentTab();
             lucide.createIcons();
             showToast(`Đã xóa ĐK MHV ${m.name}`);
           });
@@ -1931,7 +1947,7 @@
         }
         saveState();
         closeModal();
-        renderRecords();
+        renderCurrentTab();
         lucide.createIcons();
         return;
       }
@@ -1948,7 +1964,7 @@
           openConfirmModal("Xóa bản ghi Stop", `Xóa vĩnh viễn "${x.name}" khỏi danh sách Bảo lưu / Stop?`, () => {
             state.data.stopList.splice(idx, 1);
             saveState();
-            renderRecords();
+            renderCurrentTab();
             lucide.createIcons();
             showToast(`Đã xóa ${x.name}`);
           });
@@ -1979,7 +1995,7 @@
         }
         saveState();
         closeModal();
-        renderRecords();
+        renderCurrentTab();
         lucide.createIcons();
         return;
       }
@@ -2204,7 +2220,7 @@
 
       // Records controls
       const recSub = t.closest("[data-rec-sub]");
-      if (recSub) { state.recordSubTab = recSub.dataset.recSub; renderRecords(); lucide.createIcons(); return; }
+      if (recSub) { state.recordSubTab = recSub.dataset.recSub; renderCurrentTab(); lucide.createIcons(); return; }
 
       const restoreBtn = t.closest("[data-restore-stop]");
       if (restoreBtn) {
@@ -2237,9 +2253,9 @@
       else if (id === "stuMhvSel") { state.studentMhvFilter = e.target.value; renderStudents(); lucide.createIcons(); }
       else if (id === "examQuarterSel") { state.examQuarter = e.target.value; renderExams(); lucide.createIcons(); }
       else if (id === "examResultSel") { state.examResult = e.target.value; renderExams(); lucide.createIcons(); }
-      else if (id === "mhvQuarterSel") { state.mhvQuarter = e.target.value; renderRecords(); lucide.createIcons(); }
-      else if (id === "mhvStatusSel") { state.mhvStatus = e.target.value; renderRecords(); lucide.createIcons(); }
-      else if (id === "stopGroupSel") { state.stopGroup = e.target.value; renderRecords(); lucide.createIcons(); }
+      else if (id === "mhvQuarterSel") { state.mhvQuarter = e.target.value; renderCurrentTab(); lucide.createIcons(); }
+      else if (id === "mhvStatusSel") { state.mhvStatus = e.target.value; renderCurrentTab(); lucide.createIcons(); }
+      else if (id === "stopGroupSel") { state.stopGroup = e.target.value; renderCurrentTab(); lucide.createIcons(); }
       else if (id === "sessionRateInput") { state.sessionRate = Math.max(0, Number(e.target.value) || 0); saveState(); renderTuition(); lucide.createIcons(); }
       else if (id === "inputImportJson") {
         const file = e.target.files[0];
@@ -2278,8 +2294,8 @@
       else if (id === "feeSearchInput") { state.feeSearch = val; renderTuition(); lucide.createIcons(); keepFocus(id); }
       else if (id === "stuSearchInput") { state.studentSearch = val; renderStudents(); lucide.createIcons(); keepFocus(id); }
       else if (id === "examSearchInput") { state.examSearch = val; renderExams(); lucide.createIcons(); keepFocus(id); }
-      else if (id === "mhvSearchInput") { state.mhvSearch = val; renderRecords(); lucide.createIcons(); keepFocus(id); }
-      else if (id === "stopSearchInput") { state.stopSearch = val; renderRecords(); lucide.createIcons(); keepFocus(id); }
+      else if (id === "mhvSearchInput") { state.mhvSearch = val; renderCurrentTab(); lucide.createIcons(); keepFocus(id); }
+      else if (id === "stopSearchInput") { state.stopSearch = val; renderCurrentTab(); lucide.createIcons(); keepFocus(id); }
     });
 
     // Init
