@@ -178,11 +178,16 @@
           <i data-lucide="shield" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">
-            Lớp Võ TTVH HTCĐ Long Hải
-          </h1>
+          <div class="flex items-center gap-2 min-w-0">
+            <h1 id="headerClubName" class="text-base sm:text-lg font-extrabold tracking-tight truncate">
+              Lớp Võ TTVH HTCĐ Long Hải
+            </h1>
+            <button id="btnEditClub" type="button" class="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0" title="Sửa tên CLB & thông tin">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
           <p class="text-xs text-slate-300 flex items-center gap-2">
-            <span>CLB_01656</span>
+            <span id="headerClubCode">CLB_01656</span>
             <span>•</span>
             <span id="metaUpdated">Cập nhật: 14/12/2026</span>
           </p>
@@ -493,7 +498,22 @@
       renderCurrentTab();
     }
 
+    function syncClubHeader() {
+      const m = state.data.meta || {};
+      const name = m.clubName || "Lớp Võ";
+      const code = m.clubCode || "";
+      const upd = m.updated || "";
+      const hName = document.getElementById("headerClubName");
+      const hCode = document.getElementById("headerClubCode");
+      const hUpd = document.getElementById("metaUpdated");
+      if (hName) hName.textContent = name;
+      if (hCode) hCode.textContent = code || "Chưa có mã CLB";
+      if (hUpd) hUpd.textContent = upd ? `Cập nhật: ${upd}` : "Chưa cập nhật";
+      document.title = `Quản Lý ${name}${code ? " — " + code : ""}`;
+    }
+
     function renderCurrentTab() {
+      syncClubHeader();
       document.getElementById("navCountActive").textContent = state.data.students.length;
       document.getElementById("lblTogglePhone").textContent = state.hidePhone ? "Đang ẩn SĐT" : "Hiện SĐT";
       const iconPhone = document.querySelector("#btnTogglePhone i");
@@ -604,17 +624,26 @@
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <h2 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <i data-lucide="shield-check" class="w-4 h-4 text-slate-800"></i> Ban huấn luyện (${state.data.coaches.length})
-            </h2>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4 text-slate-800"></i> Ban huấn luyện (${state.data.coaches.length})
+              </h2>
+              <button type="button" id="btnAddCoach" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm HLV
+              </button>
+            </div>
             <div class="space-y-2.5">
-              ${state.data.coaches.map(c => `
+              ${state.data.coaches.map((c, idx) => `
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-sm font-bold text-slate-900">${esc(c.name)}</span>
                     ${beltBadge(c.belt)}
                   </div>
-                  <div class="text-xs text-slate-500 mt-1">${esc(c.role)} • Mã: ${esc(c.mhv)} • NS: ${esc(c.dob)}</div>
+                  <div class="text-xs text-slate-500 mt-1">${esc(c.role || "HLV")} • Mã: ${esc(c.mhv || "—")} • NS: ${esc(c.dob || "—")}</div>
+                  <div class="flex items-center justify-end gap-1.5 mt-2 pt-1.5 border-t border-slate-200/70">
+                    <button type="button" class="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold" data-edit-coach="${idx}">Sửa</button>
+                    <button type="button" class="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold" data-delete-coach="${idx}">Xóa</button>
+                  </div>
                 </div>
               `).join("")}
             </div>
@@ -736,6 +765,9 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnAddStudentAtt" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> Thêm học viên
+              </button>
               <button type="button" id="btnMarkAllPresent" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
                 <i data-lucide="check-check" class="w-4 h-4"></i> Tất cả có mặt (${state.attDay}/${state.attMonth})
               </button>
@@ -792,6 +824,7 @@
                   <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'P' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50'}" data-set-att="${esc(s.id)}" data-att-val="P">Có mặt</button>
                   <button type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'L' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-300 hover:bg-amber-50'}" data-set-att="${esc(s.id)}" data-att-val="L">Phép</button>
                   <button type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'A' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50'}" data-set-att="${esc(s.id)}" data-att-val="A">Vắng</button>
+                  <button type="button" class="px-2 py-1.5 rounded-lg text-xs font-bold border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition" data-att-remove="${esc(s.id)}" title="Xóa khỏi điểm danh & chuyển sang Bảo lưu">Xóa</button>
                 </div>
               </div>
             `;
@@ -813,6 +846,7 @@
                 <th class="bg-emerald-50 text-emerald-800 px-2">✓</th>
                 <th class="bg-amber-50 text-amber-800 px-2">P</th>
                 <th class="bg-rose-50 text-rose-800 px-2">K</th>
+                <th class="px-2 text-slate-500">Xóa</th>
               </tr>
             </thead>
             <tbody>
@@ -831,6 +865,7 @@
                     <td class="font-bold text-emerald-700 bg-emerald-50/40">${sum.P}</td>
                     <td class="font-bold text-amber-700 bg-amber-50/40">${sum.L}</td>
                     <td class="font-bold text-rose-700 bg-rose-50/40">${sum.A}</td>
+                    <td class="px-1"><button type="button" class="px-1.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold" data-att-remove="${esc(s.id)}" title="Xóa & chuyển sang Bảo lưu">✕</button></td>
                   </tr>
                 `;
               }).join("")}
@@ -1046,9 +1081,10 @@
                   <div class="mt-2 text-xs text-slate-600">PH: <strong>${esc(s.parent || "—")}</strong> • ${esc(maskPhone(s.phone))}</div>
                   ${s.note ? `<div class="mt-1 text-xs text-slate-500 italic">Ghi chú: ${esc(s.note)}</div>` : ""}
                 </div>
-                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
                   <button type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-edit-student="${esc(s.id)}">Sửa</button>
-                  <button type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold" data-stop-student="${esc(s.id)}">Chuyển Bảo lưu</button>
+                  <button type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold" data-stop-student="${esc(s.id)}">Bảo lưu</button>
+                  <button type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold" data-delete-student="${esc(s.id)}">Xóa</button>
                 </div>
               </div>
             `;
@@ -1062,7 +1098,7 @@
       const src = state.examYear === "2025" ? state.data.exams2025 : state.data.exams2026;
       const quarters = Array.from(new Set(src.map(e => e.quarter)));
       const q = vnNorm(state.examSearch);
-      const list = src.filter(e => {
+      const list = src.map((e, idx) => ({ ...e, _idx: idx })).filter(e => {
         if (state.examQuarter !== "ALL" && e.quarter !== state.examQuarter) return false;
         if (state.examResult !== "ALL" && !vnNorm(e.result).includes(vnNorm(state.examResult))) return false;
         if (q && !vnNorm(e.name).includes(q) && !vnNorm(e.sbd).includes(q) && !vnNorm(e.mhv).includes(q)) return false;
@@ -1079,9 +1115,12 @@
               <button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.examYear === '2026' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}" data-exam-year="2026">Năm 2026 (${state.data.exams2026.length})</button>
               <button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.examYear === '2025' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}" data-exam-year="2025">Năm 2025 (${state.data.exams2025.length})</button>
             </div>
-            <div class="flex gap-2 text-xs font-bold">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
               <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">Đạt: ${passed}</span>
               <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">Thủ khoa: ${valedictorian}</span>
+              <button type="button" id="btnAddExam" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm lượt thi
+              </button>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1110,6 +1149,7 @@
                 <th class="px-3 py-3 text-center">Dự thi</th>
                 <th class="px-3 py-3 text-center">SBD</th>
                 <th class="px-3 py-3 text-center">Kết quả</th>
+                <th class="px-3 py-3 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm">
@@ -1127,6 +1167,10 @@
                     <td class="px-3 py-2 text-center text-xs font-semibold">${esc(e.beltFrom || "?")} → <strong>${esc(e.beltTo || "?")}</strong></td>
                     <td class="px-3 py-2 text-center text-xs font-mono text-slate-700">${esc(e.sbd || "—")}</td>
                     <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${resCls}">${esc(e.result || "—")}</span></td>
+                    <td class="px-3 py-2 text-right whitespace-nowrap">
+                      <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-edit-exam="${e._idx}">Sửa</button>
+                      <button type="button" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold ml-1" data-delete-exam="${e._idx}">Xóa</button>
+                    </td>
                   </tr>
                 `;
               }).join("")}
@@ -1145,14 +1189,19 @@
             <button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.recordSubTab === 'mhv' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}" data-rec-sub="mhv">Đăng ký Mã HV (${state.data.mhvReg.length})</button>
             <button type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.recordSubTab === 'stop' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}" data-rec-sub="stop">Bảo lưu / Stop (${state.data.stopList.length})</button>
           </div>
-          <span class="text-xs text-slate-500">Dữ liệu đồng bộ từ sheet <strong>DS Dk MHV</strong> và <strong>Stop</strong></span>
+          <div class="flex flex-wrap items-center gap-2">
+            ${state.recordSubTab === 'mhv'
+              ? `<button type="button" id="btnAddMhv" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm ĐK MHV</button>`
+              : `<button type="button" id="btnAddStop" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm Bảo lưu / Stop</button>`
+            }
+          </div>
         </div>
       `;
 
       if (state.recordSubTab === "mhv") {
         const quarters = Array.from(new Set(state.data.mhvReg.map(m => m.quarter)));
         const q = vnNorm(state.mhvSearch);
-        const list = state.data.mhvReg.filter(m => {
+        const list = state.data.mhvReg.map((m, idx) => ({ ...m, _idx: idx })).filter(m => {
           if (state.mhvQuarter !== "ALL" && m.quarter !== state.mhvQuarter) return false;
           if (state.mhvStatus === "DONE" && !m.status.toUpperCase().includes("ĐÃ ĐK") && !m.status.toUpperCase().startsWith("V")) return false;
           if (state.mhvStatus === "WAIT" && !m.status.toUpperCase().includes("CHƯA")) return false;
@@ -1181,6 +1230,7 @@
                   <th class="px-3 py-3">Giới tính / NS</th>
                   <th class="px-3 py-3">Trạng thái / Mã HV</th>
                   <th class="px-3 py-3">Đơn vị / Ghi chú</th>
+                  <th class="px-3 py-3 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 text-sm">
@@ -1193,6 +1243,10 @@
                       <td class="px-3 py-2 text-xs text-slate-600">${esc(m.gender || "—")} • ${esc(m.dob || "—")}</td>
                       <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-md text-xs font-bold ${isWait ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${esc(m.status || "—")}</span></td>
                       <td class="px-3 py-2 text-xs text-slate-600">${esc([m.unit, m.note].filter(Boolean).join(" • ") || "—")}</td>
+                      <td class="px-3 py-2 text-right whitespace-nowrap">
+                        <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-edit-mhv="${m._idx}">Sửa</button>
+                        <button type="button" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold ml-1" data-delete-mhv="${m._idx}">Xóa</button>
+                      </td>
                     </tr>
                   `;
                 }).join("")}
@@ -1236,8 +1290,10 @@
                     <td class="px-3 py-2 text-center">${beltBadge(x.belt)}</td>
                     <td class="px-3 py-2 text-xs text-slate-600">${esc(x.parent || "—")} • ${esc(maskPhone(x.phone))}</td>
                     <td class="px-3 py-2 text-xs text-slate-600">${esc(x.note || "—")}</td>
-                    <td class="px-3 py-2 text-right">
-                      <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold" data-restore-stop="${x._idx}">Khôi phục</button>
+                    <td class="px-3 py-2 text-right whitespace-nowrap">
+                      <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-edit-stop="${x._idx}">Sửa</button>
+                      <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold ml-1" data-restore-stop="${x._idx}">Học lại</button>
+                      <button type="button" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold ml-1" data-delete-stop="${x._idx}">Xóa</button>
                     </td>
                   </tr>
                 `).join("")}
@@ -1385,6 +1441,262 @@
       `);
     }
 
+    function openClubModal() {
+      const m = state.data.meta || {};
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">Sửa tên CLB & thông tin</h3>
+            <button type="button" data-close-modal class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tên câu lạc bộ / lớp võ *</label>
+              <input id="cName" value="${esc(m.clubName || "")}" placeholder="VD: Lớp Võ TTVH HTCĐ Long Hải" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Mã CLB</label>
+              <input id="cCode" value="${esc(m.clubCode || "")}" placeholder="VD: CLB_01656" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Ngày cập nhật</label>
+              <input id="cUpdated" value="${esc(m.updated || "")}" placeholder="dd/mm/yyyy" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" data-close-modal class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Hủy</button>
+            <button type="button" id="btnSaveClub" class="px-4 py-2 rounded-xl bg-red-700 text-white text-sm font-bold">Lưu tên CLB</button>
+          </div>
+        </div>
+      `);
+    }
+
+    let __pendingConfirmAction = null;
+    function openConfirmModal(title, message, onConfirm, confirmText = "Xóa") {
+      __pendingConfirmAction = onConfirm;
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">${esc(title)}</h3>
+            <button type="button" data-close-modal class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <p class="text-sm text-slate-600">${esc(message)}</p>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" data-close-modal class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Hủy</button>
+            <button type="button" id="btnConfirmAction" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">${esc(confirmText)}</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openCoachModal(idx = null) {
+      const c = idx !== null && state.data.coaches[idx] ? state.data.coaches[idx] : {
+        name: "", gender: "Nam", dob: "", mhv: "", belt: "I DAN", unit: "QSLH", role: "HLV"
+      };
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">${idx !== null ? "Sửa thông tin HLV" : "Thêm HLV mới"}</h3>
+            <button type="button" data-close-modal class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Họ và tên *</label>
+              <input id="coName" value="${esc(c.name)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Vai trò</label>
+              <input id="coRole" value="${esc(c.role)}" placeholder="HLV Trưởng / HLV" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Đẳng / Cấp</label>
+              <input id="coBelt" value="${esc(c.belt)}" placeholder="I DAN, 2 DAN..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Mã HV</label>
+              <input id="coMhv" value="${esc(c.mhv)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Ngày sinh</label>
+              <input id="coDob" value="${esc(c.dob)}" placeholder="dd/mm/yyyy" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" data-close-modal class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Hủy</button>
+            <button type="button" id="btnSaveCoach" data-coach-idx="${idx !== null ? idx : ""}" class="px-4 py-2 rounded-xl bg-red-700 text-white text-sm font-bold">Lưu HLV</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openExamModal(idx = null) {
+      const src = state.examYear === "2025" ? state.data.exams2025 : state.data.exams2026;
+      const e = idx !== null && src[idx] ? src[idx] : {
+        quarter: `Q4/${state.examYear}`, date: `Quý 4/${state.examYear}`, name: "", gender: "Nam", dob: "",
+        mhv: "CHƯA ĐK", beltFrom: "10", beltTo: "9", sbd: "", result: "ĐẠT", extra: ""
+      };
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">${idx !== null ? `Sửa lượt thi (${state.examYear})` : `Thêm lượt thi (${state.examYear})`}</h3>
+            <button type="button" data-close-modal class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Họ và tên *</label>
+              <input id="exName" value="${esc(e.name)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Quý</label>
+              <input id="exQuarter" value="${esc(e.quarter)}" placeholder="Q4/2026" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Ngày sinh</label>
+              <input id="exDob" value="${esc(e.dob)}" placeholder="dd/mm/yyyy" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Mã HV</label>
+              <input id="exMhv" value="${esc(e.mhv)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">SBD</label>
+              <input id="exSbd" value="${esc(e.sbd)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Cấp hiện tại</label>
+              <input id="exFrom" value="${esc(e.beltFrom)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Cấp dự thi</label>
+              <input id="exTo" value="${esc(e.beltTo)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Kết quả</label>
+              <select id="exResult" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="ĐẠT" ${vnNorm(e.result) === "dat" ? "selected" : ""}>ĐẠT</option>
+                <option value="THỦ KHOA" ${vnNorm(e.result).includes("thu khoa") ? "selected" : ""}>THỦ KHOA</option>
+                <option value="K.ĐẠT" ${vnNorm(e.result).includes("k.dat") ? "selected" : ""}>K.ĐẠT</option>
+                <option value="VẮNG" ${vnNorm(e.result).includes("vang") ? "selected" : ""}>VẮNG</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" data-close-modal class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Hủy</button>
+            <button type="button" id="btnSaveExam" data-exam-idx="${idx !== null ? idx : ""}" class="px-4 py-2 rounded-xl bg-red-700 text-white text-sm font-bold">Lưu lượt thi</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openMhvModal(idx = null) {
+      const m = idx !== null && state.data.mhvReg[idx] ? state.data.mhvReg[idx] : {
+        quarter: "Q4/2026", name: "", gender: "Nam", dob: "", status: "CHƯA ĐK", unit: "QSLH", note: ""
+      };
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">${idx !== null ? "Sửa đăng ký MHV" : "Thêm đăng ký MHV"}</h3>
+            <button type="button" data-close-modal class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Họ và tên *</label>
+              <input id="mhName" value="${esc(m.name)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Đợt / Quý</label>
+              <input id="mhQuarter" value="${esc(m.quarter)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Giới tính</label>
+              <select id="mhGender" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="Nam" ${m.gender === "Nam" ? "selected" : ""}>Nam</option>
+                <option value="Nữ" ${m.gender === "Nữ" ? "selected" : ""}>Nữ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Ngày sinh</label>
+              <input id="mhDob" value="${esc(m.dob)}" placeholder="dd/mm/yyyy" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Trạng thái / Mã HV</label>
+              <input id="mhStatus" value="${esc(m.status)}" placeholder="CHƯA ĐK / ĐÃ ĐK / V26-..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Đơn vị</label>
+              <input id="mhUnit" value="${esc(m.unit)}" placeholder="QSLH / PNL" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú</label>
+              <input id="mhNote" value="${esc(m.note)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" data-close-modal class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Hủy</button>
+            <button type="button" id="btnSaveMhv" data-mhv-idx="${idx !== null ? idx : ""}" class="px-4 py-2 rounded-xl bg-red-700 text-white text-sm font-bold">Lưu</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openStopModal(idx = null) {
+      const x = idx !== null && state.data.stopList[idx] ? state.data.stopList[idx] : {
+        group: "Bảo lưu / Theo dõi Q4", name: "", gender: "Nam", dob: "", mhv: "CHƯA ĐK", belt: "10",
+        parent: "", phone: "", unit: "", timeNote: `Tháng ${state.attMonth}/${state.attYear}`, statusType: "Bảo lưu", note: ""
+      };
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">${idx !== null ? "Sửa bản ghi Bảo lưu / Stop" : "Thêm Bảo lưu / Stop"}</h3>
+            <button type="button" data-close-modal class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Họ và tên *</label>
+              <input id="stName" value="${esc(x.name)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nhóm</label>
+              <select id="stGroup" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="Bảo lưu / Theo dõi Q4" ${x.group === "Bảo lưu / Theo dõi Q4" ? "selected" : ""}>Bảo lưu / Theo dõi Q4</option>
+                <option value="Dừng tập năm 2026" ${x.group === "Dừng tập năm 2026" ? "selected" : ""}>Dừng tập năm 2026</option>
+                <option value="Bổ sung / Hè 2026" ${x.group === "Bổ sung / Hè 2026" ? "selected" : ""}>Bổ sung / Hè 2026</option>
+                <option value="Dừng tập 2025 - đầu 2026" ${x.group === "Dừng tập 2025 - đầu 2026" ? "selected" : ""}>Dừng tập 2025 - đầu 2026</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Cấp đai</label>
+              <input id="stBelt" value="${esc(x.belt)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Mã HV</label>
+              <input id="stMhv" value="${esc(x.mhv)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Thời điểm nghỉ</label>
+              <input id="stTime" value="${esc(x.timeNote)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Phụ huynh</label>
+              <input id="stParent" value="${esc(x.parent)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">SĐT</label>
+              <input id="stPhone" value="${esc(x.phone)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú</label>
+              <input id="stNote" value="${esc(x.note)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" data-close-modal class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Hủy</button>
+            <button type="button" id="btnSaveStop" data-stop-idx="${idx !== null ? idx : ""}" class="px-4 py-2 rounded-xl bg-red-700 text-white text-sm font-bold">Lưu</button>
+          </div>
+        </div>
+      `);
+    }
+
     /* ================= EXPORTS ================= */
     function downloadFile(content, filename, mime) {
       const blob = new Blob([content], { type: mime });
@@ -1442,7 +1754,237 @@
       }
 
       // Close modal
-      if (t.closest("[data-close-modal]") || t.id === "modalBackdrop") { closeModal(); return; }
+      if (t.closest("[data-close-modal]") || t.id === "modalBackdrop") { __pendingConfirmAction = null; closeModal(); return; }
+
+      // Generic Confirm Action
+      if (t.closest("#btnConfirmAction")) {
+        const fn = __pendingConfirmAction;
+        __pendingConfirmAction = null;
+        closeModal();
+        if (typeof fn === "function") fn();
+        return;
+      }
+
+      // Edit Club Info
+      if (t.closest("#btnEditClub")) { openClubModal(); return; }
+      if (t.closest("#btnSaveClub")) {
+        const name = document.getElementById("cName").value.trim();
+        if (!name) { showToast("Vui lòng nhập tên CLB!", "alert-circle"); return; }
+        if (!state.data.meta) state.data.meta = {};
+        state.data.meta.clubName = name;
+        state.data.meta.clubCode = document.getElementById("cCode").value.trim();
+        state.data.meta.updated = document.getElementById("cUpdated").value.trim();
+        saveState();
+        closeModal();
+        renderCurrentTab();
+        showToast(`Đã cập nhật tên CLB: ${name}`);
+        return;
+      }
+
+      // Coaches CRUD
+      if (t.closest("#btnAddCoach")) { openCoachModal(null); return; }
+      const editCoach = t.closest("[data-edit-coach]");
+      if (editCoach) { openCoachModal(Number(editCoach.dataset.editCoach)); return; }
+      const delCoach = t.closest("[data-delete-coach]");
+      if (delCoach) {
+        const idx = Number(delCoach.dataset.deleteCoach);
+        const c = state.data.coaches[idx];
+        if (c) {
+          openConfirmModal("Xóa huấn luyện viên", `Bạn muốn xóa HLV "${c.name}" khỏi danh sách?`, () => {
+            state.data.coaches.splice(idx, 1);
+            saveState();
+            renderCurrentTab();
+            showToast(`Đã xóa HLV ${c.name}`);
+          });
+        }
+        return;
+      }
+      if (t.closest("#btnSaveCoach")) {
+        const idxStr = t.closest("#btnSaveCoach").dataset.coachIdx;
+        const name = document.getElementById("coName").value.trim();
+        if (!name) { showToast("Vui lòng nhập tên HLV!", "alert-circle"); return; }
+        const rec = {
+          name,
+          role: document.getElementById("coRole").value.trim() || "HLV",
+          belt: document.getElementById("coBelt").value.trim().toUpperCase(),
+          mhv: document.getElementById("coMhv").value.trim(),
+          dob: document.getElementById("coDob").value.trim(),
+          gender: "Nam", unit: ""
+        };
+        if (idxStr !== "") {
+          Object.assign(state.data.coaches[Number(idxStr)], rec);
+          showToast(`Đã cập nhật HLV ${name}`);
+        } else {
+          state.data.coaches.push(rec);
+          showToast(`Đã thêm HLV ${name}`);
+        }
+        saveState();
+        closeModal();
+        renderCurrentTab();
+        return;
+      }
+
+      // Delete Student permanently
+      const delStu = t.closest("[data-delete-student]");
+      if (delStu) {
+        const sid = delStu.dataset.deleteStudent;
+        const idx = state.data.students.findIndex(x => x.id === sid);
+        if (idx >= 0) {
+          const stName = state.data.students[idx].name;
+          openConfirmModal("Xóa võ sinh", `Xóa vĩnh viễn "${stName}" khỏi DS lớp? (Nếu tạm nghỉ, bạn nên chọn nút Bảo lưu.)`, () => {
+            state.data.students.splice(idx, 1);
+            saveState();
+            renderCurrentTab();
+            showToast(`Đã xóa ${stName}`);
+          });
+        }
+        return;
+      }
+
+      // Exams CRUD
+      if (t.closest("#btnAddExam")) { openExamModal(null); return; }
+      const editExam = t.closest("[data-edit-exam]");
+      if (editExam) { openExamModal(Number(editExam.dataset.editExam)); return; }
+      const delExam = t.closest("[data-delete-exam]");
+      if (delExam) {
+        const idx = Number(delExam.dataset.deleteExam);
+        const src = state.examYear === "2025" ? state.data.exams2025 : state.data.exams2026;
+        const ex = src[idx];
+        if (ex) {
+          openConfirmModal("Xóa lượt thi", `Xóa lượt thi của "${ex.name}" (${ex.quarter})?`, () => {
+            src.splice(idx, 1);
+            saveState();
+            renderExams();
+            lucide.createIcons();
+            showToast(`Đã xóa lượt thi ${ex.name}`);
+          });
+        }
+        return;
+      }
+      if (t.closest("#btnSaveExam")) {
+        const idxStr = t.closest("#btnSaveExam").dataset.examIdx;
+        const name = document.getElementById("exName").value.trim();
+        if (!name) { showToast("Vui lòng nhập tên thí sinh!", "alert-circle"); return; }
+        const src = state.examYear === "2025" ? state.data.exams2025 : state.data.exams2026;
+        const rec = {
+          name,
+          quarter: document.getElementById("exQuarter").value.trim() || `Q4/${state.examYear}`,
+          date: document.getElementById("exQuarter").value.trim() || `Q4/${state.examYear}`,
+          dob: document.getElementById("exDob").value.trim(),
+          mhv: document.getElementById("exMhv").value.trim(),
+          sbd: document.getElementById("exSbd").value.trim(),
+          beltFrom: document.getElementById("exFrom").value.trim(),
+          beltTo: document.getElementById("exTo").value.trim(),
+          result: document.getElementById("exResult").value,
+          gender: "", extra: ""
+        };
+        if (idxStr !== "") {
+          Object.assign(src[Number(idxStr)], rec);
+          showToast(`Đã cập nhật lượt thi ${name}`);
+        } else {
+          src.unshift(rec);
+          showToast(`Đã thêm lượt thi ${name}`);
+        }
+        saveState();
+        closeModal();
+        renderExams();
+        lucide.createIcons();
+        return;
+      }
+
+      // MHV CRUD
+      if (t.closest("#btnAddMhv")) { openMhvModal(null); return; }
+      const editMhv = t.closest("[data-edit-mhv]");
+      if (editMhv) { openMhvModal(Number(editMhv.dataset.editMhv)); return; }
+      const delMhv = t.closest("[data-delete-mhv]");
+      if (delMhv) {
+        const idx = Number(delMhv.dataset.deleteMhv);
+        const m = state.data.mhvReg[idx];
+        if (m) {
+          openConfirmModal("Xóa đăng ký MHV", `Xóa "${m.name}" khỏi danh sách ĐK MHV?`, () => {
+            state.data.mhvReg.splice(idx, 1);
+            saveState();
+            renderRecords();
+            lucide.createIcons();
+            showToast(`Đã xóa ĐK MHV ${m.name}`);
+          });
+        }
+        return;
+      }
+      if (t.closest("#btnSaveMhv")) {
+        const idxStr = t.closest("#btnSaveMhv").dataset.mhvIdx;
+        const name = document.getElementById("mhName").value.trim();
+        if (!name) { showToast("Vui lòng nhập họ và tên!", "alert-circle"); return; }
+        const rec = {
+          name,
+          quarter: document.getElementById("mhQuarter").value.trim() || "Q4/2026",
+          gender: document.getElementById("mhGender").value,
+          dob: document.getElementById("mhDob").value.trim(),
+          status: document.getElementById("mhStatus").value.trim() || "CHƯA ĐK",
+          unit: document.getElementById("mhUnit").value.trim(),
+          note: document.getElementById("mhNote").value.trim()
+        };
+        if (idxStr !== "") {
+          Object.assign(state.data.mhvReg[Number(idxStr)], rec);
+          showToast(`Đã cập nhật ĐK MHV ${name}`);
+        } else {
+          state.data.mhvReg.unshift(rec);
+          showToast(`Đã thêm ĐK MHV ${name}`);
+        }
+        saveState();
+        closeModal();
+        renderRecords();
+        lucide.createIcons();
+        return;
+      }
+
+      // Stop CRUD
+      if (t.closest("#btnAddStop")) { openStopModal(null); return; }
+      const editStop = t.closest("[data-edit-stop]");
+      if (editStop) { openStopModal(Number(editStop.dataset.editStop)); return; }
+      const delStop = t.closest("[data-delete-stop]");
+      if (delStop) {
+        const idx = Number(delStop.dataset.deleteStop);
+        const x = state.data.stopList[idx];
+        if (x) {
+          openConfirmModal("Xóa bản ghi Stop", `Xóa vĩnh viễn "${x.name}" khỏi danh sách Bảo lưu / Stop?`, () => {
+            state.data.stopList.splice(idx, 1);
+            saveState();
+            renderRecords();
+            lucide.createIcons();
+            showToast(`Đã xóa ${x.name}`);
+          });
+        }
+        return;
+      }
+      if (t.closest("#btnSaveStop")) {
+        const idxStr = t.closest("#btnSaveStop").dataset.stopIdx;
+        const name = document.getElementById("stName").value.trim();
+        if (!name) { showToast("Vui lòng nhập họ và tên!", "alert-circle"); return; }
+        const rec = {
+          name,
+          group: document.getElementById("stGroup").value,
+          belt: document.getElementById("stBelt").value.trim().toUpperCase(),
+          mhv: document.getElementById("stMhv").value.trim(),
+          timeNote: document.getElementById("stTime").value.trim(),
+          parent: document.getElementById("stParent").value.trim(),
+          phone: document.getElementById("stPhone").value.trim(),
+          note: document.getElementById("stNote").value.trim(),
+          gender: "", dob: "", unit: "", statusType: "Bảo lưu"
+        };
+        if (idxStr !== "") {
+          Object.assign(state.data.stopList[Number(idxStr)], rec);
+          showToast(`Đã cập nhật ${name}`);
+        } else {
+          state.data.stopList.unshift(rec);
+          showToast(`Đã thêm ${name} vào danh sách Stop/Bảo lưu`);
+        }
+        saveState();
+        closeModal();
+        renderRecords();
+        lucide.createIcons();
+        return;
+      }
 
       // Toggle phone
       if (t.closest("#btnTogglePhone")) {
@@ -1504,6 +2046,44 @@
         return;
       }
 
+      if (t.closest("#btnAddStudentAtt")) { openStudentModal(null); return; }
+
+      const attRemove = t.closest("[data-att-remove]");
+      if (attRemove) {
+        const sid = attRemove.dataset.attRemove;
+        const idx = state.data.students.findIndex(x => x.id === sid);
+        if (idx >= 0) {
+          const stName = state.data.students[idx].name;
+          openConfirmModal(
+            "Xóa & chuyển sang Bảo lưu",
+            `Xóa "${stName}" khỏi danh sách điểm danh? Học viên sẽ tự động được chuyển qua tab Bảo lưu để có thể bấm "Học lại" sau này.`,
+            () => {
+              const st = state.data.students.splice(idx, 1)[0];
+              state.data.stopList.unshift({
+                group: "Bảo lưu / Theo dõi Q4",
+                name: st.name,
+                gender: st.gender,
+                dob: st.dob,
+                mhv: st.mhv,
+                belt: st.belt,
+                parent: st.parent,
+                phone: st.phone,
+                unit: st.unit,
+                fee: st.fee,
+                timeNote: `Tháng ${state.attMonth}/${state.attYear}`,
+                statusType: "Bảo lưu",
+                note: `Từ điểm danh • T10:${st.t10||'-'} T11:${st.t11||'-'} T12:${st.t12||'-'}`
+              });
+              saveState();
+              renderCurrentTab();
+              showToast(`Đã chuyển ${stName} sang Bảo lưu!`);
+            },
+            "Chuyển Bảo lưu"
+          );
+        }
+        return;
+      }
+
       if (t.closest("#btnExportAttCsv")) { exportAttendanceCsv(); return; }
       if (t.closest("#btnExportFeeCsv")) { exportTuitionCsv(); return; }
 
@@ -1556,7 +2136,8 @@
         const s = state.data.students.find(x => x.id === remindBtn.dataset.copyRemind);
         const m = remindBtn.dataset.remindMonth || "12";
         if (s) {
-          const msg = `Kính chào Quý phụ huynh ${s.parent || ""} em ${s.name}. Lớp võ Long Hải (CLB_01656) xin gửi thông báo học phí tháng ${m}/2026 là ${fmtVND(s.fee)}. Nhờ Quý phụ huynh kiểm tra và hoàn thành giúp CLB ạ. Trân trọng cảm ơn!`;
+          const cm = state.data.meta || {};
+          const msg = `Kính chào Quý phụ huynh ${s.parent || ""} em ${s.name}. ${cm.clubName || "Lớp võ"}${cm.clubCode ? ` (${cm.clubCode})` : ""} xin gửi thông báo học phí tháng ${m}/${state.attYear} là ${fmtVND(s.fee)}. Nhờ Quý phụ huynh kiểm tra và hoàn thành giúp CLB ạ. Trân trọng cảm ơn!`;
           copyText(msg, `Đã chép tin nhắc HP cho ${s.name}`);
         }
         return;
@@ -1635,12 +2216,12 @@
             id: "VS" + String(Date.now()).slice(-6),
             stt: state.data.students.length + 1,
             name: x.name, gender: x.gender, dob: x.dob, mhv: x.mhv || "CHƯA ĐK", belt: x.belt || "10",
-            t10: "-", t11: "-", t12: "", fee: 350, parent: x.parent, phone: x.phone, unit: x.unit,
-            height: null, weight: null, note: "Khôi phục từ Stop", status: "active"
+            t10: "-", t11: "-", t12: "", fee: typeof x.fee === "number" ? x.fee : 350, parent: x.parent, phone: x.phone, unit: x.unit,
+            height: null, weight: null, note: `Học lại (${state.attMonth}/${state.attYear})`, status: "active"
           });
           saveState();
           renderCurrentTab();
-          showToast(`Đã khôi phục ${x.name} về lớp đang tập!`);
+          showToast(`Đã cho ${x.name} học lại và đưa về điểm danh!`);
         }
         return;
       }
