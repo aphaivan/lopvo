@@ -228,7 +228,7 @@
       <div class="flex items-center gap-2">
         <button id="btnTogglePhone" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition" title="Ẩn/hiện MĐD/CCCD, SĐT, email và địa chỉ">
           <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
-          <span id="lblTogglePhone">Ẩn nhạy cảm</span>
+          <span id="lblTogglePhone">Ẩn thông tin</span>
         </button>
         <button id="btnOpenBackup" type="button" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-xs font-semibold flex items-center gap-1.5 transition">
           <i data-lucide="database" class="w-3.5 h-3.5"></i>
@@ -280,7 +280,7 @@
   <footer class="hidden md:block bg-white border-t border-slate-200 mt-8">
     <div class="max-w-7xl mx-auto px-4 py-3 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
       <span>Hệ thống quản lý lớp võ (Chạy trực tiếp trên trình duyệt / GitHub Pages • Lưu cục bộ LocalStorage)</span>
-      <span class="text-slate-400">MĐD/CCCD ẩn mặc định (bấm Hiện nhạy cảm để xem) • Đã loại bỏ mật khẩu</span>
+      <span class="text-slate-400">MĐD/CCCD ẩn mặc định (bấm Hiện Thông tin để xem) • Đã loại bỏ mật khẩu</span>
     </div>
   </footer>
 
@@ -615,7 +615,7 @@
       document.getElementById("navCountActive").textContent = state.data.students.length;
       const navStopEl = document.getElementById("navCountStop");
       if (navStopEl) navStopEl.textContent = state.data.stopList.length;
-      document.getElementById("lblTogglePhone").textContent = state.hidePhone ? "Hiện nhạy cảm" : "Ẩn nhạy cảm";
+      document.getElementById("lblTogglePhone").textContent = state.hidePhone ? "Hiện thông tin" : "Ẩn thông tin";
       const iconPhone = document.querySelector("#btnTogglePhone i");
       if (iconPhone) iconPhone.setAttribute("data-lucide", state.hidePhone ? "eye-off" : "eye");
 
@@ -1173,7 +1173,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-extrabold text-slate-900">Danh sách lớp (${list.length}/${state.data.students.length} võ sinh)</h2>
-              <p class="text-xs text-slate-500">MĐD/CCCD, SĐT, email &amp; địa chỉ được ẩn mặc định — bấm <strong>Hiện nhạy cảm</strong> ở góc trên để xem.</p>
+              <p class="text-xs text-slate-500">MĐD/CCCD, SĐT, email &amp; địa chỉ được ẩn mặc định — bấm <strong>Hiện thông tin</strong> ở góc trên để xem.</p>
             </div>
             <button type="button" id="btnAddStudent" class="px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1.5">
               <i data-lucide="user-plus" class="w-4 h-4"></i> Thêm võ sinh
